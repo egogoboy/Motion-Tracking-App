@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://drmex4ijssnx2"
 path.s3tc="res://.godot/imported/Sporty Granny_1.png-8aa00f5fca05cd10c9df6fafdab0c6fd.s3tc.ctex"
+path.etc2="res://.godot/imported/Sporty Granny_1.png-8aa00f5fca05cd10c9df6fafdab0c6fd.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/Sporty Granny_1.png"
-dest_files=["res://.godot/imported/Sporty Granny_1.png-8aa00f5fca05cd10c9df6fafdab0c6fd.s3tc.ctex"]
+dest_files=["res://.godot/imported/Sporty Granny_1.png-8aa00f5fca05cd10c9df6fafdab0c6fd.s3tc.ctex", "res://.godot/imported/Sporty Granny_1.png-8aa00f5fca05cd10c9df6fafdab0c6fd.etc2.ctex"]
 
 [params]
 

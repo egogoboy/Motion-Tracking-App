@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://ch5rau7q6thu8"
 path.s3tc="res://.godot/imported/Desert_desertSurface_Color.png-8a3e9108415e1e9eb83a98c21cf92241.s3tc.ctex"
+path.etc2="res://.godot/imported/Desert_desertSurface_Color.png-8a3e9108415e1e9eb83a98c21cf92241.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/scenes/Desert_desertSurface_Color.png"
-dest_files=["res://.godot/imported/Desert_desertSurface_Color.png-8a3e9108415e1e9eb83a98c21cf92241.s3tc.ctex"]
+dest_files=["res://.godot/imported/Desert_desertSurface_Color.png-8a3e9108415e1e9eb83a98c21cf92241.s3tc.ctex", "res://.godot/imported/Desert_desertSurface_Color.png-8a3e9108415e1e9eb83a98c21cf92241.etc2.ctex"]
 
 [params]
 

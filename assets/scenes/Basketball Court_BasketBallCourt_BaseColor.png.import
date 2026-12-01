@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dxdlm4ukq8g62"
 path.s3tc="res://.godot/imported/Basketball Court_BasketBallCourt_BaseColor.png-dcea7e905931b8228789fec19a501aee.s3tc.ctex"
+path.etc2="res://.godot/imported/Basketball Court_BasketBallCourt_BaseColor.png-dcea7e905931b8228789fec19a501aee.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/scenes/Basketball Court_BasketBallCourt_BaseColor.png"
-dest_files=["res://.godot/imported/Basketball Court_BasketBallCourt_BaseColor.png-dcea7e905931b8228789fec19a501aee.s3tc.ctex"]
+dest_files=["res://.godot/imported/Basketball Court_BasketBallCourt_BaseColor.png-dcea7e905931b8228789fec19a501aee.s3tc.ctex", "res://.godot/imported/Basketball Court_BasketBallCourt_BaseColor.png-dcea7e905931b8228789fec19a501aee.etc2.ctex"]
 
 [params]
 

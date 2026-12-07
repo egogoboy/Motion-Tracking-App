@@ -192,16 +192,36 @@ func _set_bone_direction(logical_name: String, target_direction: Vector3) -> voi
 	var rest_direction := rest_vector.normalized()
 	target_direction = target_direction.normalized()
 
-	# Same operation as Blender's:
-	# delta = rest_direction.rotation_difference(target_direction)
-	# desired_rotation = delta.to_matrix() @ rest.to_3x3()
-	var delta := Quaternion(rest_direction, target_direction)
-	var desired_basis := Basis(delta) * rest.basis
+	# Get the parent's rotation relative to its rest pose.
+	var parent_index := skeleton.get_bone_parent(bone_index)
 
-	# Move the joint with the current parent transform, as in Blender.
+	var parent_delta := Basis.IDENTITY
+
+	if parent_index != -1:
+		var parent_rest := skeleton.get_bone_global_rest(parent_index)
+		var parent_pose := skeleton.get_bone_global_pose(parent_index)
+		
+		parent_delta = (
+			parent_pose.basis * parent_rest.basis.inverse()
+		).orthonormalized()
+
+	# Apply the parent's rotation to the original bone orientation.
+	var inherited_basis := parent_delta * rest.basis
+
+	# Calculate the bone direction after inheriting parent rotation.
+	var inherited_direction := (
+		parent_delta * rest_vector
+	).normalized()
+
+	# Correct the direction using MediaPipe landmarks.
+	var delta := Quaternion(inherited_direction, target_direction)
+	var desired_basis := Basis(delta) * inherited_basis
 	var desired_head := _position_under_parent(bone_index, rest)
 
-	skeleton.set_bone_global_pose(bone_index, Transform3D(desired_basis, desired_head))
+	skeleton.set_bone_global_pose(
+		bone_index,
+		Transform3D(desired_basis, desired_head)
+	)
 
 
 # -------------------------------------------------------------------
@@ -321,7 +341,7 @@ func _update_chest_rotation(p: Dictionary) -> void:
 	var desired_head := _position_under_parent(chest_index, rest)
 
 	skeleton.set_bone_global_pose(chest_index, Transform3D(Basis(final_chest_rotation), desired_head))
-
+	
 
 func _update_head_rotation(p: Dictionary) -> void:
 	var left_ear: Variant = p.get("left_ear")

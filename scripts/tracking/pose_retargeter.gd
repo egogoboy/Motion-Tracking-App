@@ -266,7 +266,7 @@ func _update_hips_transform(landmarks: Array, p: Dictionary) -> void:
 			target_position = Vector3(
 				cx * TrackingConfig.AXIS_SIGNS.x * TrackingConfig.MOVE_SCALE_X,
 				-cy * TrackingConfig.MOVE_SCALE_Y,
-				depth_offset * TrackingConfig.AXIS_SIGNS.z * TrackingConfig.MOVE_SCALE_Z
+				0.0
 			)
 
 	if _smoothed_hip_position == null:

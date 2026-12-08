@@ -9,8 +9,8 @@ const ROT_NORMAL := Vector3(-20.0, 45.0, 0.0)
 const POS_CHOOSING := Vector3(2.3, 1.4, 2.4)
 const ROT_CHOOSING := Vector3(-10.0, 45.0, 0.0)
 
-const POS_TRACKING := Vector3(2.3, 1.4, 2.4)
-const ROT_TRACKING := Vector3(-10.0, 45.0, 0.0)
+const POS_TRACKING := Vector3(3.0, 1.2, 2.1)
+const ROT_TRACKING := Vector3(-5.0, 55.0, 0.0)
 
 const PANEL_WIDTH_NORMAL := 244.0
 const PANEL_WIDTH_WIDE := 350.0

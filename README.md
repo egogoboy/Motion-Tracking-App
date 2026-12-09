@@ -2,6 +2,9 @@
 
 A study project developed as part of a Bachelor's degree coursework.
 
+<img width="540" height="304" alt="output" src="https://github.com/user-attachments/assets/823a47df-eb1d-4536-8971-eeed625592d9" />
+
+
 ## Technologies
 
 - **Godot Engine and GDScript** – graphical user interface, 3D rendering, and character animation.

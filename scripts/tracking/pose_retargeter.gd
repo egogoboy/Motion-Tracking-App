@@ -14,6 +14,8 @@ var _smoothed_hip_rotation: Variant = null
 var _smoothed_chest_rotation: Variant = null
 var _smoothed_head_rotation: Variant = null
 
+var _pose_validator := PoseValidator.new()
+
 var _invalid_frame_count := 0
 var _tracking_lost := false
 
@@ -34,12 +36,17 @@ func setup(new_skeleton: Skeleton3D) -> void:
 
 
 func reset_state() -> void:
+	reset_retargeting_state()
+	_pose_validator.reset()
+
+
+func reset_retargeting_state() -> void:
 	_smoothed_directions.clear()
 	_smoothed_hip_position = null
-	_base_hip_width = null
 	_smoothed_hip_rotation = null
 	_smoothed_chest_rotation = null
 	_smoothed_head_rotation = null
+	_base_hip_width = null
 
 
 func reset_pose() -> void:
@@ -100,11 +107,23 @@ func print_skeleton_info() -> void:
 # APPLY ONE MEDIAPIPE FRAME
 # -------------------------------------------------------------------
 
-func apply(landmarks: Array) -> bool:
+func apply(landmarks: Array, delta: float) -> bool:
 	if not is_instance_valid(skeleton):
+		return false
+	
+	if not _pose_validator.validate(landmarks, delta):
+		if _pose_validator.state == PoseValidator.State.RECOVERING:
+			reset_pose()
+			reset_retargeting_state()
+			# reset_state() also resets the validator,
+			# so preserve its recovery state separately.
+			_pose_validator.state = PoseValidator.State.RECOVERING
 		return false
 
 	var p := LandmarkParser.get_landmarks(landmarks)
+	
+	if p.is_empty():
+		return false
 	
 	if not _is_frame_valid(p):
 		_invalid_frame_count += 1
@@ -120,9 +139,6 @@ func apply(landmarks: Array) -> bool:
 	_invalid_frame_count = 0
 
 	_tracking_lost = false
-	
-	if p.is_empty():
-		return false
 
 	_update_hips_transform(landmarks, p)
 

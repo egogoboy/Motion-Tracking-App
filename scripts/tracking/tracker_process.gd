@@ -83,7 +83,7 @@ func _process(_delta: float) -> void:
 	if newest_data != null and newest_data.has("landmarks"):
 		var landmarks: Variant = newest_data["landmarks"]
 		if typeof(landmarks) == TYPE_ARRAY:
-			frame_received.emit(landmarks)
+			frame_received.emit(landmarks, _delta)
 
 
 func _get_python_executable() -> String:

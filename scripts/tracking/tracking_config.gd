@@ -25,7 +25,7 @@ const AXIS_SIGNS := Vector3(-1.0, -1.0, -1.0)
 # Blender used 200 / 175 / 175 because its Mixamo armature was scaled by 0.01.
 # Godot models are usually in meter-like units, so these are starting values.
 # Adjust them if pelvis movement is too large or too small.
-const MOVE_SCALE_X := 2.0
+const MOVE_SCALE_X := 3.0
 const MOVE_SCALE_Y := 1.75
 const MOVE_SCALE_Z := 1.75
 

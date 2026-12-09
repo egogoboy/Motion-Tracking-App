@@ -7,7 +7,7 @@ import time
 import cv2
 import mediapipe as mp
 
-CAMERA_INDEX = 1
+CAMERA_INDEX = 0
 UDP_IP = "127.0.0.1"
 UDP_PORT = 5005
 
@@ -16,11 +16,14 @@ sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
 
 
 def main():
+    global CAMERA_INDEX
+
     cap = cv2.VideoCapture(CAMERA_INDEX)
 
-    if not cap.isOpened():
-        print("Ошибка: не удалось открыть камеру", file=sys.stderr)
-        return
+    while not cap.isOpened() and CAMERA_INDEX < 3:
+        print("Ошибка: не удалось открыть камеру {CAMERA_INDEX}", file=sys.stderr)
+        CAMERA_INDEX += 1
+        cap = cv2.VideoCapture(CAMERA_INDEX)
 
     pose = mp_pose.Pose(
         static_image_mode=False,

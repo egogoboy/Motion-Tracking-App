@@ -14,6 +14,10 @@ var _smoothed_hip_rotation: Variant = null
 var _smoothed_chest_rotation: Variant = null
 var _smoothed_head_rotation: Variant = null
 
+var _invalid_frame_count := 0
+var _tracking_lost := false
+
+const INVALID_FRAMES_BEFORE_RESET := 8
 
 # -------------------------------------------------------------------
 # SETUP / RESET
@@ -96,13 +100,29 @@ func print_skeleton_info() -> void:
 # APPLY ONE MEDIAPIPE FRAME
 # -------------------------------------------------------------------
 
-func apply(landmarks: Array) -> void:
+func apply(landmarks: Array) -> bool:
 	if not is_instance_valid(skeleton):
-		return
+		return false
 
 	var p := LandmarkParser.get_landmarks(landmarks)
+	
+	if not _is_frame_valid(p):
+		_invalid_frame_count += 1
+
+		if _invalid_frame_count >= INVALID_FRAMES_BEFORE_RESET:
+			if not _tracking_lost:
+				reset_pose()
+				reset_state()
+				_tracking_lost = true
+
+		return false
+
+	_invalid_frame_count = 0
+
+	_tracking_lost = false
+	
 	if p.is_empty():
-		return
+		return false
 
 	_update_hips_transform(landmarks, p)
 
@@ -125,6 +145,8 @@ func apply(landmarks: Array) -> void:
 
 		if logical_name == "head":
 			_update_head_rotation(p)
+	
+	return true
 
 
 # -------------------------------------------------------------------
@@ -222,6 +244,29 @@ func _set_bone_direction(logical_name: String, target_direction: Vector3) -> voi
 		bone_index,
 		Transform3D(desired_basis, desired_head)
 	)
+
+
+func _is_frame_valid(p: Dictionary) -> bool:
+	# Critical landmarks
+	var required := [
+		"left_shoulder",
+		"right_shoulder",
+		"left_hip",
+        "right_hip"
+	]
+
+	for key in required:
+		if p.get(key) == null:
+			return false
+
+	# Count visible landmarks
+	var visible_count := 0
+
+	for value in p.values():
+		if value != null:
+			visible_count += 1
+
+	return visible_count >= 8
 
 
 # -------------------------------------------------------------------

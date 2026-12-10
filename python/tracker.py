@@ -1,6 +1,6 @@
-
 import json
 import socket
+import struct
 import sys
 import time
 
@@ -11,12 +11,77 @@ CAMERA_INDEX = 0
 UDP_IP = "127.0.0.1"
 UDP_PORT = 5005
 
+TCP_IP = "127.0.0.1"
+TCP_PORT = 5006
+JPEG_QUALITY = 80
+
 mp_pose = mp.solutions.pose
 sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
 
 
+def create_tcp_server():
+    server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+
+    server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    server.bind((TCP_IP, TCP_PORT))
+    server.listen(1)
+    server.setblocking(False)
+
+    return server
+
+
+def accept_tcp_client(server):
+    try:
+        client, address = server.accept()
+
+        print(f"Godot connected: {address}")
+
+        client.setblocking(False)
+        client.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+
+        return client
+
+    except BlockingIOError:
+        return None
+
+
+def send_video_frame(client, frame, pending_data):
+    if pending_data is None:
+        success, encoded = cv2.imencode(
+            ".jpg",
+            frame,
+            [cv2.IMWRITE_JPEG_QUALITY, JPEG_QUALITY]
+        )
+
+        if not success:
+            return None
+
+        jpeg_data = encoded.tobytes()
+
+        header = struct.pack("!I", len(jpeg_data))
+
+        pending_data = header + jpeg_data
+
+    try:
+        sent = client.send(pending_data)
+
+        pending_data = pending_data[sent:]
+
+        if not pending_data:
+            return None
+
+        return pending_data
+
+    except BlockingIOError:
+        return pending_data
+
+
 def main():
     global CAMERA_INDEX
+
+    tcp_server = create_tcp_server()
+    tcp_client = None
+    pending_data = None
 
     cap = cv2.VideoCapture(CAMERA_INDEX)
 
@@ -39,6 +104,9 @@ def main():
 
             if not ret:
                 break
+
+            if tcp_client is None:
+                tcp_client = accept_tcp_client(tcp_server)
 
             rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
             rgb.flags.writeable = False
@@ -76,6 +144,21 @@ def main():
                 message = json.dumps(data).encode("utf-8")
                 sock.sendto(message, (UDP_IP, UDP_PORT))
 
+            if tcp_client is not None:
+                try:
+                    pending_data = send_video_frame(
+                        tcp_client,
+                        frame,
+                        pending_data
+                    )
+
+                except (ConnectionResetError, BrokenPipeError, OSError):
+                    print("Godot disconnected")
+
+                    tcp_client.close()
+                    tcp_client = None
+                    pending_data = None
+
             time.sleep(0.005)
 
     except KeyboardInterrupt:
@@ -89,4 +172,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

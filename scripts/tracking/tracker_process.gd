@@ -10,9 +10,16 @@ var running := false
 var _udp := PacketPeerUDP.new()
 var _python_pid: int = -1
 
+var _video_stream_receiver: VideoStreamReceiver = VideoStreamReceiver.new()
+
 
 func _ready() -> void:
 	set_process(false)
+	
+	
+func setup(video_display: TextureRect) -> void:
+	_video_stream_receiver.display = video_display
+	add_child(_video_stream_receiver)
 
 
 func _exit_tree() -> void:
@@ -49,6 +56,10 @@ func start() -> bool:
 
 	running = true
 	set_process(true)
+	
+	if _video_stream_receiver != null:
+		_video_stream_receiver.connect_to_server()
+	
 	return true
 
 
@@ -64,6 +75,9 @@ func stop() -> void:
 		_python_pid = -1
 
 	_udp.close()
+	
+	if _video_stream_receiver != null:
+		_video_stream_receiver.disconnect_from_server()
 
 
 func _process(_delta: float) -> void:

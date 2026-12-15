@@ -32,6 +32,7 @@ extends Control
 @onready var character_holder: Node3D = $SubViewportContainer/SubViewport/WorldEnvironment/CharacterHolder
 @onready var background_holder: Node3D = $SubViewportContainer/SubViewport/WorldEnvironment/BackgroundHolder
 
+
 # -------------------------------------------------------------------
 # COMPONENTS
 # -------------------------------------------------------------------
@@ -49,6 +50,8 @@ var menu_camera := MenuCamera.new()
 
 func _ready() -> void:
 	# Nodes must be in the tree before use (tracker needs _process, camera needs tweens).
+	tracker.setup(video_display)
+	
 	add_child(tracker)
 	add_child(menu_camera)
 

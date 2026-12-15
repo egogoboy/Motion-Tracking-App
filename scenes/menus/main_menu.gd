@@ -32,6 +32,8 @@ extends Control
 @onready var character_holder: Node3D = $SubViewportContainer/SubViewport/WorldEnvironment/CharacterHolder
 @onready var background_holder: Node3D = $SubViewportContainer/SubViewport/WorldEnvironment/BackgroundHolder
 
+@onready var video_display: TextureRect = $VideoDisplay
+
 # -------------------------------------------------------------------
 # COMPONENTS
 # -------------------------------------------------------------------
@@ -41,7 +43,8 @@ var background_manager := BackgroundManager.new()
 var retargeter := PoseRetargeter.new()
 var tracker := TrackerProcess.new()
 var menu_camera := MenuCamera.new()
-
+var overlay_positioner := OverlayPositioner.new()
+var _video_stream_receiver: VideoStreamReceiver = VideoStreamReceiver.new()
 
 # -------------------------------------------------------------------
 # LIFECYCLE
@@ -51,24 +54,41 @@ func _ready() -> void:
 	# Nodes must be in the tree before use (tracker needs _process, camera needs tweens).
 	add_child(tracker)
 	add_child(menu_camera)
+	
+	tracker.setup(video_display)
 
 	menu_camera.setup(panel, camera)
 	character_manager.setup(character_holder, character_models)
-	background_manager.setup(background_holder, sub_viewport, world_env, background_scenes)
+	background_manager.setup(background_holder, sub_viewport, world_env, background_scenes, retargeter)
 
 	# New character -> rebuild bone map. New UDP frame -> move the skeleton.
-	character_manager.skeleton_changed.connect(retargeter.setup)
-	tracker.frame_received.connect(retargeter.apply)
+	character_manager.skeleton_changed.connect(_on_skeleton_changed)
+	tracker.frame_received.connect(_on_tracking_frame)
 
 	_setup_character_cards()
 	_setup_background_cards()
 	_spawn_character(0)
 	background_manager.apply(BackgroundManager.INDEX_GRAY)
+	
+	overlay_positioner.setup(camera, character_holder, video_display)
+	
 
 
 func _input(event: InputEvent) -> void:
 	if tracker.running and event.is_action_pressed("ui_cancel"):
 		stop_tracking()
+
+
+func _on_skeleton_changed(new_skeleton: Skeleton3D) -> void:
+	retargeter.setup(new_skeleton)
+	overlay_positioner.set_skeleton(new_skeleton)
+
+
+func _on_tracking_frame(landmarks: Array, delta: float) -> void:
+	var valid := retargeter.apply(landmarks, delta)
+	if not valid:
+		return
+	overlay_positioner.apply(landmarks, delta)
 
 
 # -------------------------------------------------------------------
@@ -88,12 +108,7 @@ func _setup_background_cards() -> void:
 
 		if card is BaseButton:
 			var button := card as BaseButton
-
-			if i == BackgroundManager.INDEX_CAMERA:
-				button.disabled = true
-				button.tooltip_text = "Захват камеры (в разработке)"
-			else:
-				button.pressed.connect(_on_background_selected.bind(i))
+			button.pressed.connect(_on_background_selected.bind(i))
 
 
 func _spawn_character(index: int) -> void:
@@ -159,6 +174,10 @@ func start_tracking() -> void:
 	retargeter.reset_state()
 	character_manager.stop_idle()
 	retargeter.reset_pose()
+	
+	retargeter.overlay_mode = true
+	
+	overlay_positioner.reset()
 
 	menu_camera.to_tracking()
 
@@ -171,6 +190,11 @@ func stop_tracking() -> void:
 
 	retargeter.reset_state()
 	retargeter.reset_pose()
+	
+	retargeter.overlay_mode = false
+	
+	overlay_positioner.reset()
+	
 	character_manager.play_idle()
 
 	menu_camera.from_tracking()

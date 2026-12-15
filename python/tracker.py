@@ -146,9 +146,10 @@ def main():
 
             if tcp_client is not None:
                 try:
+                    mirrored_frame = cv2.flip(frame, 1)
                     pending_data = send_video_frame(
                         tcp_client,
-                        frame,
+                        mirrored_frame,
                         pending_data
                     )
 

@@ -19,6 +19,8 @@ var _pose_validator := PoseValidator.new()
 var _invalid_frame_count := 0
 var _tracking_lost := false
 
+var overlay_mode := false
+
 const INVALID_FRAMES_BEFORE_RESET := 8
 
 # -------------------------------------------------------------------
@@ -358,7 +360,9 @@ func _update_hips_transform(landmarks: Array, p: Dictionary) -> void:
 	_smoothed_hip_rotation = _smooth_rotation(_smoothed_hip_rotation, desired_rotation)
 
 	var final_hip_rotation: Quaternion = _smoothed_hip_rotation
-	var final_hip_position: Vector3 = _smoothed_hip_position
+	var final_hip_position: Vector3 = (
+		Vector3.ZERO if overlay_mode else _smoothed_hip_position
+	)
 
 	var hips_transform := Transform3D(
 		Basis(final_hip_rotation),

@@ -24,13 +24,9 @@ func setup(video_display: TextureRect) -> void:
 
 func _exit_tree() -> void:
 	stop()
+	
 
-
-## Returns true if the Python process started and the UDP socket is bound.
-func start() -> bool:
-	if running:
-		return true
-
+func run_python_process() -> bool:
 	var python_exe := _get_python_executable()
 	var script_path := ProjectSettings.globalize_path(TrackingConfig.PYTHON_SCRIPT)
 
@@ -53,12 +49,30 @@ func start() -> bool:
 		_udp.close()
 		push_error("Ошибка при запуске процесса Python.")
 		return false
-
-	running = true
-	set_process(true)
 	
 	if _video_stream_receiver != null:
 		_video_stream_receiver.connect_to_server()
+	
+	return true
+
+func stop_python_process() -> void:
+	if _python_pid != -1:
+		OS.kill(_python_pid)
+		_python_pid = -1
+
+	_udp.close()
+	
+	if _video_stream_receiver != null:
+		_video_stream_receiver.disconnect_from_server()
+
+
+## Returns true if the Python process started and the UDP socket is bound.
+func start() -> bool:
+	if running:
+		return true
+
+	running = true
+	set_process(true)
 	
 	return true
 
@@ -69,15 +83,6 @@ func stop() -> void:
 
 	running = false
 	set_process(false)
-
-	if _python_pid != -1:
-		OS.kill(_python_pid)
-		_python_pid = -1
-
-	_udp.close()
-	
-	if _video_stream_receiver != null:
-		_video_stream_receiver.disconnect_from_server()
 
 
 func _process(_delta: float) -> void:

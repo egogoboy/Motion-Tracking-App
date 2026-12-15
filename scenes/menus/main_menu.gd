@@ -70,8 +70,13 @@ func _ready() -> void:
 	_spawn_character(0)
 	background_manager.apply(BackgroundManager.INDEX_GRAY)
 	
+	tracker.run_python_process()
+	
 	overlay_positioner.setup(camera, character_holder, video_display)
 	
+
+func _exit_tree() -> void:
+	tracker.stop_python_process()
 
 
 func _input(event: InputEvent) -> void:
@@ -88,7 +93,8 @@ func _on_tracking_frame(landmarks: Array, delta: float) -> void:
 	var valid := retargeter.apply(landmarks, delta)
 	if not valid:
 		return
-	overlay_positioner.apply(landmarks, delta)
+	if retargeter.overlay_mode:
+		overlay_positioner.apply(landmarks, delta)
 
 
 # -------------------------------------------------------------------
@@ -174,9 +180,6 @@ func start_tracking() -> void:
 	retargeter.reset_state()
 	character_manager.stop_idle()
 	retargeter.reset_pose()
-	
-	retargeter.overlay_mode = true
-	
 	overlay_positioner.reset()
 
 	menu_camera.to_tracking()
@@ -187,13 +190,11 @@ func stop_tracking() -> void:
 		return
 
 	tracker.stop()
+	
+	overlay_positioner.reset()
 
 	retargeter.reset_state()
 	retargeter.reset_pose()
-	
-	retargeter.overlay_mode = false
-	
-	overlay_positioner.reset()
 	
 	character_manager.play_idle()
 

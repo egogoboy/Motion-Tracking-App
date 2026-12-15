@@ -11,6 +11,9 @@ var skeleton: Skeleton3D
 var _hips_index := -1
 var _initialized := false
 
+var _initial_holder_transform: Transform3D
+var _has_initial_transform := false
+
 
 func setup(
 	new_camera: Camera3D,
@@ -20,6 +23,9 @@ func setup(
 	camera = new_camera
 	character_holder = new_character_holder
 	video_display = new_video_display
+	
+	_initial_holder_transform = character_holder.transform
+	_has_initial_transform = true
 
 
 func set_skeleton(new_skeleton: Skeleton3D) -> void:
@@ -35,6 +41,9 @@ func set_skeleton(new_skeleton: Skeleton3D) -> void:
 
 func reset() -> void:
 	_initialized = false
+	
+	if is_instance_valid(character_holder) and _has_initial_transform:
+		character_holder.transform = _initial_holder_transform
 
 
 func apply(landmarks: Array, delta: float) -> void:

@@ -46,6 +46,8 @@ var menu_camera := MenuCamera.new()
 var overlay_positioner := OverlayPositioner.new()
 var _video_stream_receiver: VideoStreamReceiver = VideoStreamReceiver.new()
 
+var python_process_running = false
+
 # -------------------------------------------------------------------
 # LIFECYCLE
 # -------------------------------------------------------------------
@@ -70,7 +72,7 @@ func _ready() -> void:
 	_spawn_character(0)
 	background_manager.apply(BackgroundManager.INDEX_GRAY)
 	
-	tracker.run_python_process()
+	python_process_running = tracker.run_python_process()
 	
 	overlay_positioner.setup(camera, character_holder, video_display)
 	
@@ -175,6 +177,9 @@ func start_tracking() -> void:
 		return
 
 	if not tracker.start():
+		return
+	
+	if not python_process_running:
 		return
 
 	retargeter.reset_state()

@@ -23,7 +23,7 @@ const HIP_VERTICAL_OFFSET := 0.25
 var _initial_holder_scale: Vector3
 var _smoothed_scale := 1.0
 
-const SCALE_MULTIPLIER := 2.0
+const SCALE_MULTIPLIER := 2.8
 
 const BODY_REFERENCE := {
 	"shoulder_width": 0.24,
@@ -31,6 +31,12 @@ const BODY_REFERENCE := {
 	"torso_length": 0.30,
 	"head_to_hip": 0.48
 }
+
+const SCALE_CHANGE_THRESHOLD := 0.04
+const SCALE_DETECTION_SMOOTHING := 3.0
+
+var _previous_measurements: Dictionary = {}
+var _reference_measurements: Dictionary = {}
 
 
 func setup(
@@ -63,6 +69,10 @@ func reset() -> void:
 	
 	if is_instance_valid(character_holder) and _has_initial_transform:
 		character_holder.transform = _initial_holder_transform
+	
+	_previous_measurements.clear()
+	_reference_measurements.clear()
+	_smoothed_scale = 1.0
 
 
 func apply(landmarks: Array, delta: float) -> void:
@@ -115,8 +125,13 @@ func apply(landmarks: Array, delta: float) -> void:
 	
 	var measurements := _get_body_measurements(landmarks)
 
-	if not measurements.is_empty():
-		var target_scale := _estimate_body_scale(measurements)
+	var character_measurements := _get_character_measurements()
+
+	if not measurements.is_empty() and not character_measurements.is_empty():
+		var target_scale := _estimate_body_scale(
+			measurements,
+			character_measurements
+		)
 		_update_scale(target_scale, delta)
 
 
@@ -189,66 +204,162 @@ func _update_scale(target_scale: float, delta: float) -> void:
 		_initial_holder_scale * _smoothed_scale
 	)
 
+func _get_character_measurements() -> Dictionary:
+	var left_shoulder_idx := skeleton.find_bone("LeftUpperArm")
+	var right_shoulder_idx := skeleton.find_bone("RightUpperArm")
+
+	var left_hip_idx := skeleton.find_bone("LeftUpperLeg")
+	var right_hip_idx := skeleton.find_bone("RightUpperLeg")
+
+	var hips_idx := skeleton.find_bone("Hips")
+	var chest_idx := skeleton.find_bone("UpperChest")
+	
+	var head_idx := skeleton.find_bone("Head")
+
+	if (
+		left_shoulder_idx == -1 or
+		right_shoulder_idx == -1 or
+		left_hip_idx == -1 or
+		right_hip_idx == -1 or
+		hips_idx == -1 or
+		chest_idx == -1
+	):
+		return {}
+
+	var left_shoulder := skeleton.get_bone_global_rest(left_shoulder_idx).origin
+	var right_shoulder := skeleton.get_bone_global_rest(right_shoulder_idx).origin
+
+	var left_hip := skeleton.get_bone_global_rest(left_hip_idx).origin
+	var right_hip := skeleton.get_bone_global_rest(right_hip_idx).origin
+
+	var hips := skeleton.get_bone_global_rest(hips_idx).origin
+	var chest := skeleton.get_bone_global_rest(chest_idx).origin
+	
+	var head := skeleton.get_bone_global_rest(head_idx).origin
+
+	return {
+		"shoulder_width": left_shoulder.distance_to(right_shoulder),
+		"hip_width": left_hip.distance_to(right_hip),
+		"torso_length": hips.distance_to(chest),
+		"head_to_hip": hips.distance_to(head)
+	}
+
 
 func _get_body_measurements(landmarks: Array) -> Dictionary:
 	if landmarks.size() <= 24:
 		return {}
 
-	var shoulder_center := (
-		Vector2(landmarks[11]["x"], landmarks[11]["y"]) +
-		Vector2(landmarks[12]["x"], landmarks[12]["y"])
-	) * 0.5
+	var left_shoulder := Vector2(
+		float(landmarks[11]["x"]),
+		float(landmarks[11]["y"])
+	)
 
-	var hip_center := (
-		Vector2(landmarks[23]["x"], landmarks[23]["y"]) +
-		Vector2(landmarks[24]["x"], landmarks[24]["y"])
-	) * 0.5
+	var right_shoulder := Vector2(
+		float(landmarks[12]["x"]),
+		float(landmarks[12]["y"])
+	)
 
-	var shoulder_width := Vector2(
-		landmarks[11]["x"] - landmarks[12]["x"],
-		(landmarks[11]["y"] - landmarks[12]["y"])
-	).length()
+	var left_hip := Vector2(
+		float(landmarks[23]["x"]),
+		float(landmarks[23]["y"])
+	)
 
-	var hip_width := Vector2(
-		landmarks[23]["x"] - landmarks[24]["x"],
-		landmarks[23]["y"] - landmarks[24]["y"]
-	).length()
+	var right_hip := Vector2(
+		float(landmarks[24]["x"]),
+		float(landmarks[24]["y"])
+	)
 
-	var torso_length := shoulder_center.distance_to(hip_center)
+	var nose := Vector2(
+		float(landmarks[0]["x"]),
+		float(landmarks[0]["y"])
+	)
 
-	var head_to_hip := Vector2(
-		landmarks[0]["x"],
-		landmarks[0]["y"]
-	).distance_to(hip_center)
+	var shoulder_center := (left_shoulder + right_shoulder) * 0.5
+	var hip_center := (left_hip + right_hip) * 0.5
 
 	return {
-		"shoulder_width": shoulder_width,
-		"hip_width": hip_width,
-		"torso_length": torso_length,
-		"head_to_hip": head_to_hip
+		"shoulder_width": left_shoulder.distance_to(right_shoulder),
+		"hip_width": left_hip.distance_to(right_hip),
+		"torso_length": shoulder_center.distance_to(hip_center),
+		"head_to_hip": nose.distance_to(hip_center)
 	}
 	
+	
+func _estimate_body_scale(
+	measurements: Dictionary,
+	character_measurements: Dictionary
+) -> float:
 
-func _estimate_body_scale(measurements: Dictionary) -> float:
-	var estimates: Array[float] = []
-
-	for key in BODY_REFERENCE:
-		if measurements[key] <= 0.0:
-			continue
-
-		estimates.append(
-			measurements[key] / BODY_REFERENCE[key]
-		)
-
-	if estimates.is_empty():
+	if _reference_measurements.is_empty():
+		_reference_measurements = measurements.duplicate()
+		_previous_measurements = measurements.duplicate()
 		return _smoothed_scale
 
-	estimates.sort()
+	var ratios := {}
 
-	var median := estimates[estimates.size() / 2]
+	for key in measurements:
+		var current: float = measurements[key]
+		var reference: float = _reference_measurements[key]
+
+		if current <= 0.0 or reference <= 0.0:
+			continue
+
+		ratios[key] = current / reference
+
+	_previous_measurements = measurements.duplicate()
+
+	if ratios.size() < 4:
+		return _smoothed_scale
+
+	var shoulder = ratios["shoulder_width"]
+	var hip = ratios["hip_width"]
+	var torso = ratios["torso_length"]
+	var head_hip = ratios["head_to_hip"]
+
+	var weights := {
+		"shoulder_width": 1.0,
+		"hip_width": 1.0,
+		"torso_length": 1.0,
+		"head_to_hip": 1.0
+	}
+
+	# Detect body rotation.
+	var width_change = (shoulder + hip) * 0.5
+
+	if width_change < 0.9 and torso > 0.9 and head_hip > 0.9:
+		weights["shoulder_width"] = 0.2
+		weights["hip_width"] = 0.2
+
+	# Detect forward/backward bending.
+	if torso < 0.9 and shoulder > 0.9 and hip > 0.9:
+		weights["torso_length"] = 0.2
+
+	var weighted_sum := 0.0
+	var total_weight := 0.0
+
+	for key in ratios:
+		var weight: float = weights[key]
+
+		weighted_sum += ratios[key] * weight
+		total_weight += weight
+
+	if total_weight <= 0.0:
+		return _smoothed_scale
+
+	var estimated_ratio := weighted_sum / total_weight
+
+	var target_scale := estimated_ratio * SCALE_MULTIPLIER
 
 	return clampf(
-		median * SCALE_MULTIPLIER,
+		target_scale,
 		MIN_CHARACTER_SCALE,
 		MAX_CHARACTER_SCALE
+	)
+
+
+func _get_world_point(landmark: Dictionary) -> Vector3:
+	return Vector3(
+		float(landmark["wx"]),
+		float(landmark["wy"]),
+		float(landmark["wz"])
 	)

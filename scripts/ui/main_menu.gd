@@ -32,6 +32,8 @@ extends Control
 @onready var character_holder: Node3D = $SubViewportContainer/SubViewport/WorldEnvironment/CharacterHolder
 @onready var background_holder: Node3D = $SubViewportContainer/SubViewport/WorldEnvironment/BackgroundHolder
 
+@onready var video_display: TextureRect = $VideoDisplay
+
 
 # -------------------------------------------------------------------
 # COMPONENTS
@@ -57,7 +59,7 @@ func _ready() -> void:
 
 	menu_camera.setup(panel, camera)
 	character_manager.setup(character_holder, character_models)
-	background_manager.setup(background_holder, sub_viewport, world_env, background_scenes)
+	background_manager.setup(background_holder, sub_viewport, world_env, background_scenes, retargeter)
 
 	# New character -> rebuild bone map. New UDP frame -> move the skeleton.
 	character_manager.skeleton_changed.connect(retargeter.setup)

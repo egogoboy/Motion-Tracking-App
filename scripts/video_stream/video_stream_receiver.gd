@@ -17,11 +17,16 @@ var expected_frame_size := -1
 
 var image_texture: ImageTexture
 
+var should_be_connected = false
+var reconnect_timer = 0.0
+
 @export var display: TextureRect
 
 
 func connect_to_server() -> void:
 	var error = tcp.connect_to_host(SERVER_IP, SERVER_PORT)
+	
+	should_be_connected = true
 
 	if error != OK:
 		push_error("TCP connection error: %s" % error)
@@ -36,6 +41,8 @@ func disconnect_from_server() -> void:
 	buffer.clear()
 	expected_frame_size = -1
 	image_texture = null
+	
+	should_be_connected = false
 
 
 func _process(_delta: float) -> void:
@@ -47,6 +54,13 @@ func _process(_delta: float) -> void:
 
 		StreamPeerTCP.STATUS_ERROR:
 			handle_disconnect()
+		
+		StreamPeerTCP.STATUS_NONE:
+			if should_be_connected:
+				reconnect_timer -= _delta
+				if reconnect_timer <= 0.0:
+					reconnect_timer = 0.5
+					tcp.connect_to_host(SERVER_IP, SERVER_PORT)
 
 
 func receive_data() -> void:

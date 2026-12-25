@@ -45,6 +45,7 @@ var tracker := TrackerProcess.new()
 var menu_camera := MenuCamera.new()
 var overlay_positioner := OverlayPositioner.new()
 var _video_stream_receiver: VideoStreamReceiver = VideoStreamReceiver.new()
+var ground_positioner := GroundPositioner.new()
 
 var python_process_running = false
 
@@ -89,6 +90,7 @@ func _input(event: InputEvent) -> void:
 func _on_skeleton_changed(new_skeleton: Skeleton3D) -> void:
 	retargeter.setup(new_skeleton)
 	overlay_positioner.set_skeleton(new_skeleton)
+	ground_positioner.setup(character_holder, new_skeleton)
 
 
 func _on_tracking_frame(landmarks: Array, delta: float) -> void:
@@ -97,6 +99,8 @@ func _on_tracking_frame(landmarks: Array, delta: float) -> void:
 		return
 	if retargeter.overlay_mode:
 		overlay_positioner.apply(landmarks, delta)
+	else:
+		ground_positioner.update_ground_position(delta)
 
 
 # -------------------------------------------------------------------

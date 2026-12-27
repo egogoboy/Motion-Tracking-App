@@ -271,6 +271,7 @@ theme_override_styles/pressed = SubResource("StyleBoxEmpty_cty7a")
 text = "Начать"
 
 [node name="SettingsButton" type="Button" parent="Background/PanelContainer/MarginContainer/MainContainer/MainButtons" unique_id=1343051571]
+visible = false
 layout_mode = 2
 theme = ExtResource("1_wlpbi")
 theme_type_variation = &"FlatButton"
@@ -387,7 +388,7 @@ autowrap_mode = 2
 
 [node name="Authors" type="Label" parent="Background/PanelContainer/MarginContainer/AboutContainer/VBoxContainer" unique_id=1654216770]
 layout_mode = 2
-text = "Авторы: Сонин М.С., Судаков Е.Ю."
+text = "Авторы: Сонина М.С., Судаков Е.Ю."
 
 [node name="Year" type="Label" parent="Background/PanelContainer/MarginContainer/AboutContainer/VBoxContainer" unique_id=1046073953]
 layout_mode = 2

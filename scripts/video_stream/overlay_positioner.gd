@@ -19,13 +19,16 @@ const MAX_CHARACTER_SCALE := 6.0
 
 const SCALE_DETECTION_SMOOTHING := 3.0
 
-const BASE_SCALE_MULTIPLIER = 2.0
+const BASE_SCALE_MULTIPLIER = 1.3
 
 # Threshold for detecting body rotation.
 const ROTATION_THRESHOLD := 0.20
 
 # Minimum reliable landmark visibility.
 const MIN_LANDMARK_VISIBILITY := 0.4
+
+const Y_CORRECTION := [0.25, 0.0, 0.15, 0.0, 0.0, -0.1]
+const SCALE_MULTIPLIER := [0.98, 1.0, 1.0, 0.99, 1.0, 0.99]
 
 # --------------------------------------------------
 # REFERENCES
@@ -37,6 +40,8 @@ var video_display: TextureRect
 var skeleton: Skeleton3D
 
 var _last_log_ms := 0
+
+var character_id := 0
 
 # --------------------------------------------------
 # STATE
@@ -84,7 +89,9 @@ func set_skeleton(new_skeleton: Skeleton3D) -> void:
 		return
 
 	_hips_index = skeleton.find_bone("Hips")
-
+	
+	print(character_id)
+	
 	reset()
 
 
@@ -148,8 +155,12 @@ func apply(landmarks: Array, delta: float) -> void:
 		screen_position,
 		depth
 	)
+	
+	var y_offset := 0.0
+	if character_id >= 0 and character_id < Y_CORRECTION.size():
+		y_offset = Y_CORRECTION[character_id]
 
-	target_hip_world += camera.global_transform.basis.y * HIP_VERTICAL_OFFSET
+	target_hip_world += camera.global_transform.basis.y * y_offset
 
 	var movement := target_hip_world - current_hip_world.origin
 
@@ -269,7 +280,7 @@ func _update_scale(target_scale: float, delta: float) -> void:
 	)
 
 	character_holder.scale = (
-		_initial_holder_scale * _smoothed_scale * BASE_SCALE_MULTIPLIER
+		_initial_holder_scale * _smoothed_scale * SCALE_MULTIPLIER[character_id]
 	)
 
 
@@ -479,7 +490,7 @@ func _update_body_scale(landmarks: Array, delta: float) -> void:
 			MIN_CHARACTER_SCALE, MAX_CHARACTER_SCALE)
 	var weight := 1.0 - exp(-SCALE_SMOOTHING * delta)
 
-	character_holder.scale = _initial_holder_scale * lerpf(current, target, weight)
+	character_holder.scale = _initial_holder_scale * lerpf(current, target, weight) * SCALE_MULTIPLIER[character_id]
 	
 	if log_now:
 		print("person: %.0f | model: %.0f | scale: %.2f" % [person_torso, model_torso, current])

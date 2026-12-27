@@ -46,6 +46,7 @@ var menu_camera := MenuCamera.new()
 var overlay_positioner := OverlayPositioner.new()
 var _video_stream_receiver: VideoStreamReceiver = VideoStreamReceiver.new()
 var ground_positioner := GroundPositioner.new()
+var character_id := 0
 
 var python_process_running = false
 
@@ -218,6 +219,8 @@ func stop_tracking() -> void:
 func _on_character_selected(index: int) -> void:
 	button_sound.play()
 	_spawn_character(index)
+	overlay_positioner.character_id = index
+	print("main menu:", index)
 
 
 func _on_background_selected(index: int) -> void:

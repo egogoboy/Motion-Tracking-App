@@ -32,6 +32,8 @@ extends Control
 @onready var character_holder: Node3D = $SubViewportContainer/SubViewport/WorldEnvironment/CharacterHolder
 @onready var background_holder: Node3D = $SubViewportContainer/SubViewport/WorldEnvironment/BackgroundHolder
 
+@onready var about_container: Control = $Background/PanelContainer/MarginContainer/AboutContainer
+
 @onready var video_display: TextureRect = $VideoDisplay
 
 # -------------------------------------------------------------------
@@ -239,6 +241,8 @@ func _on_settings_button_pressed() -> void:
 
 func _on_about_button_pressed() -> void:
 	button_sound.play()
+	main_container.hide()
+	about_container.show()
 
 
 func _on_exit_button_pressed() -> void:
@@ -279,3 +283,9 @@ func _on_characters_back_button_pressed() -> void:
 func _on_backgrounds_back_button_pressed() -> void:
 	button_sound.play()
 	close_selection()
+
+
+func _on_about_back_button_pressed() -> void:
+	button_sound.play()
+	about_container.hide()
+	main_container.show()

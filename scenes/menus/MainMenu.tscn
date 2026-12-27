@@ -353,6 +353,58 @@ theme_type_variation = &"FlatButton"
 theme_override_styles/pressed = SubResource("StyleBoxEmpty_krskw")
 text = "Назад"
 
+[node name="AboutContainer" type="MarginContainer" parent="Background/PanelContainer/MarginContainer" unique_id=2095569611]
+visible = false
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_right = 10
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Background/PanelContainer/MarginContainer/AboutContainer" unique_id=1287486262]
+layout_mode = 2
+
+[node name="Title" type="HBoxContainer" parent="Background/PanelContainer/MarginContainer/AboutContainer/VBoxContainer" unique_id=1207309282]
+layout_mode = 2
+alignment = 1
+
+[node name="Motion" type="Label" parent="Background/PanelContainer/MarginContainer/AboutContainer/VBoxContainer/Title" unique_id=1919760533]
+layout_mode = 2
+theme = SubResource("Theme_wxx3c")
+text = "Motion"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Tracker" type="Label" parent="Background/PanelContainer/MarginContainer/AboutContainer/VBoxContainer/Title" unique_id=1722299427]
+layout_mode = 2
+theme = SubResource("Theme_j38yt")
+text = "Tracker"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Description" type="Label" parent="Background/PanelContainer/MarginContainer/AboutContainer/VBoxContainer" unique_id=230809743]
+layout_mode = 2
+text = "Программное приложение предназначено для распознавания движений человека с помощью веб-камеры и их воспроизведения на трёхмерном виртуальном персонаже в режиме реального времени."
+autowrap_mode = 2
+
+[node name="Authors" type="Label" parent="Background/PanelContainer/MarginContainer/AboutContainer/VBoxContainer" unique_id=1654216770]
+layout_mode = 2
+text = "Авторы: Сонин М.С., Судаков Е.Ю."
+
+[node name="Year" type="Label" parent="Background/PanelContainer/MarginContainer/AboutContainer/VBoxContainer" unique_id=1046073953]
+layout_mode = 2
+text = "Год разработки: 2026."
+
+[node name="University" type="Label" parent="Background/PanelContainer/MarginContainer/AboutContainer/VBoxContainer" unique_id=1840216967]
+layout_mode = 2
+text = "Место разработки: ФГБОУ ВО «РГАТУ имени П.А. Соловьёва»."
+
+[node name="AboutBackButton" type="Button" parent="Background/PanelContainer/MarginContainer/AboutContainer/VBoxContainer" unique_id=261967914]
+layout_mode = 2
+offset_transform_enabled = true
+theme = ExtResource("1_wlpbi")
+theme_type_variation = &"FlatButton"
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_krskw")
+text = "Назад"
+
 [node name="ButtonPressedPlayer" type="AudioStreamPlayer" parent="." unique_id=1776047277]
 stream = ExtResource("4_tyyoy")
 
@@ -366,3 +418,4 @@ stream = ExtResource("4_tyyoy")
 [connection signal="pressed" from="Background/PanelContainer/MarginContainer/MainContainer/MainButtons/AboutButton" to="." method="_on_about_button_pressed"]
 [connection signal="pressed" from="Background/PanelContainer/MarginContainer/MainContainer/MainButtons/ExitButton" to="." method="_on_exit_button_pressed"]
 [connection signal="pressed" from="Background/PanelContainer/MarginContainer/BackgroundContainer/BackgroundsBackButton" to="." method="_on_backgrounds_back_button_pressed"]
+[connection signal="pressed" from="Background/PanelContainer/MarginContainer/AboutContainer/VBoxContainer/AboutBackButton" to="." method="_on_about_back_button_pressed"]

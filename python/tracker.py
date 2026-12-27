@@ -44,6 +44,21 @@ def accept_tcp_client(server):
     except BlockingIOError:
         return None
 
+def check_tcp_connection(client):
+    try:
+        data = client.recv(1024)
+
+        if not data:
+            return False
+
+        return True
+
+    except BlockingIOError:
+        return True
+
+    except (ConnectionResetError, BrokenPipeError, OSError):
+        return False
+
 
 def send_video_frame(client, frame, pending_data):
     if pending_data is None:
@@ -83,6 +98,9 @@ def main():
     tcp_client = None
     pending_data = None
 
+    DISCONNECT_TIMEOUT = 10.0
+    last_disconnect_time = None
+
     cap = cv2.VideoCapture(CAMERA_INDEX)
 
     while not cap.isOpened() and CAMERA_INDEX < 3:
@@ -107,6 +125,21 @@ def main():
 
             if tcp_client is None:
                 tcp_client = accept_tcp_client(tcp_server)
+
+                if tcp_client is not None:
+                    last_disconnect_time = None
+            elif not check_tcp_connection(tcp_client):
+                tcp_client.close()
+                tcp_client = None
+                pending_data = None
+
+                last_disconnect_time = time.monotonic()
+
+            if last_disconnect_time is not None:
+                elapsed = time.monotonic() - last_disconnect_time
+
+                if elapsed >= DISCONNECT_TIMEOUT:
+                    break
 
             rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
             rgb.flags.writeable = False
@@ -166,6 +199,10 @@ def main():
         pass
 
     finally:
+        if tcp_client is not None:
+            tcp_client.close()
+
+        tcp_server.close()
         sock.close()
         cap.release()
         pose.close()
